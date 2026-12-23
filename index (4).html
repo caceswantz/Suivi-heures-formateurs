@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Heures formateurs</title>
+<style>
+*{box-sizing:border-box}
+body{font:16px/1.45 system-ui,sans-serif;margin:0;background:#f4f5f7;color:#111}
+main{max-width:860px;margin:auto;padding:12px}
+h2{font-size:16px;margin:0 0 10px}
+.card{background:#fff;border:1px solid #d5d8dd;border-radius:12px;padding:14px;margin:0 0 12px}
+button,input,select{font:inherit;border-radius:8px;border:1px solid #888;min-height:44px;padding:8px 12px;background:#fff;color:#111}
+button{cursor:pointer}button.p{background:#1d4ed8;border-color:#1d4ed8;color:#fff}button.r{color:#b91c1c;border-color:#b91c1c}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #93b4ff;outline-offset:1px}
+button:disabled{opacity:.5}
+input,select{width:100%}input[type=checkbox]{width:20px;height:20px;min-height:0;margin:0}
+label{display:block;font-size:14px;color:#444}
+.bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 12px}.bar .t{font-size:20px;font-weight:700;min-width:170px;text-align:center}
+.sp{flex:1}.v{font-size:12px;color:#777}
+table{width:100%;border-collapse:collapse;table-layout:fixed}
+th{font-weight:400;font-size:14px;color:#555;text-align:right;padding:4px}
+td{text-align:right;padding:9px 4px;border-top:1px solid #e2e4e8;white-space:nowrap}
+th:first-child,td:first-child{text-align:left;width:22%;overflow:hidden;text-overflow:ellipsis}
+.seg{display:flex;margin:0 0 10px}.seg button{flex:1;border-radius:0;margin-left:-1px;padding:8px 4px}.seg button:first-child{border-radius:8px 0 0 8px;margin:0}.seg button:last-child{border-radius:0 8px 8px 0}
+.seg button[aria-pressed=true]{background:#111;color:#fff;border-color:#111}
+.g{display:grid;gap:10px;align-items:end;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));margin:0 0 10px}
+.err{color:#b91c1c;font-size:14px;min-height:20px;margin:0 0 6px}
+.l{display:flex;align-items:center;gap:8px;border-top:1px solid #e2e4e8;padding:6px 0}.l .x{flex:1;min-width:0}
+.l button{min-width:44px;padding:6px 10px}
+.muted{color:#555;font-size:14px;margin:6px 0}
+.jrs{display:flex;gap:14px;flex-wrap:wrap;margin:0 0 10px}.jrs label{display:flex;gap:6px;align-items:center;font-size:16px;color:#111;min-height:36px}
+details{border-top:1px solid #e2e4e8}summary{padding:12px 0;cursor:pointer;font-weight:600}
+.bar .t small{display:block;font-size:13px;font-weight:400;color:#555}
+.a4{position:relative;background:#fff;border:1px solid #999;padding:28px 26px;margin:0 0 12px;overflow:hidden}.a4 h1{font-size:20px;margin:0}.a4 h2{margin:18px 0 6px}.a4 p{margin:2px 0 12px}.a4 .no{font-size:13px;margin:8px 0}
+.a4>*:not(.fil){position:relative}.fil{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;opacity:.09}.fil img{width:75%}.fil span{font-size:min(150px,24vw);font-weight:700;transform:rotate(-35deg)}
+.a4 td,.a4 th{border:1px solid #555;padding:6px 7px;font-size:14px;width:auto!important;white-space:normal;color:#111}.a4 th{background:rgba(0,0,0,.1);font-weight:700}.a4 .n td:last-child,.a4 .e td:last-child{font-weight:700}.a4 .e td,.a4 .e th{text-align:left}.a4 .e td:last-child,.a4 .e th:last-child{text-align:right}
+.a4 .n th:first-child{width:23%!important}.a4 .e th:nth-child(1){width:24%!important}.a4 .e th:nth-child(2){width:22%!important}.a4 .e th:nth-child(4){width:16%!important}
+.bas{position:sticky;bottom:0;display:flex;gap:8px;background:#f4f5f7;padding:8px 0}.bas button{flex:1}
+#msg{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#111;color:#fff;border-radius:8px;padding:10px 16px;max-width:92vw;z-index:9}#msg:empty{display:none}
+@media(max-width:560px){td{font-size:13px;padding:9px 1px;letter-spacing:-.2px}th{font-size:11px;padding:4px 1px}.bar .t{min-width:130px;font-size:18px}main{padding:8px}.a4{padding:14px 8px}.a4 td,.a4 th{font-size:11.5px;padding:5px 2px}.a4 .n th{font-size:10px;letter-spacing:-.3px}.card{padding:12px 10px}}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js"></script>
+</head><body><main id="app"><p>Chargement…</p></main><div id="msg" aria-live="polite"></div>
+<script>
+const VERSION='v1.01';
+// Clé PUBLIQUE du projet (la même que le Planning) : les données sont protégées par le compte administrateur.
+const sb=supabase.createClient("https://utgtxvyzyabjnjzpcvef.supabase.co","sb_publishable_ZBLtKsedKuB1MX3b6VusnQ_cXUfxJBx");
+const $=i=>document.getElementById(i),app=$('app');
+const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const MOIS=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'],JC=['dim.','lun.','mar.','mer.','jeu.','ven.','sam.'],JL=['','Lundi','Mardi','Mercredi','Jeudi','Vendredi'];
+// ---- Dates (texte AAAA-MM-JJ) et heures (minutes) ----
+const p2=n=>String(n).padStart(2,'0');
+const auj=()=>{const d=new Date();return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())};
+const plus=(s,n)=>{const d=new Date(s+'T00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)};
+const js=s=>new Date(s+'T00:00Z').getUTCDay();
+const decM=(m,n)=>{const [a,b]=m.split('-').map(Number),d=new Date(Date.UTC(a,b-1+n,1));return d.toISOString().slice(0,7)};
+// Mois par semaines entières (comme la feuille d'heures) : une semaine lundi-samedi appartient au mois de son samedi
+const moisDe=s=>plus(s,6-js(s)).slice(0,7);
+const debM=m=>{const p=m+'-01';return plus(p,(6-js(p))-5)};
+const finM=m=>{const d=plus(decM(m,1)+'-01',-1);return plus(d,-((js(d)+1)%7))};
+const mn=t=>t?+t.slice(0,2)*60+ +t.slice(3,5):null;
+const hm=m=>Math.floor(m/60)+'h'+(m%60?p2(m%60):'');
+const MC=['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'];
+const frj=s=>JC[js(s)]+' '+(+s.slice(8))+(s.slice(0,7)!==S.m?' '+MC[+s.slice(5,7)-1]:''),frd=s=>s.split('-').reverse().join('/');
+const nomM=m=>MOIS[+m.slice(5)-1]+' '+m.slice(0,4),maj=s=>s[0].toUpperCase()+s.slice(1);
+// ---- Jours fériés d'Alsace ----
+function feriesAuto(y){
+ const a=y%19,b=Math.floor(y/100),c=y%100,d=b>>2,e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=c>>2,k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),n=h+l-7*m+114;
+ const P=y+'-'+p2(Math.floor(n/31))+'-'+p2(n%31+1);
+ return {[y+'-01-01']:"Jour de l'an",[plus(P,-2)]:'Vendredi saint',[plus(P,1)]:'Lundi de Pâques',[y+'-05-01']:'Fête du travail',[y+'-05-08']:'Victoire 1945',[plus(P,39)]:'Ascension',[plus(P,50)]:'Lundi de Pentecôte',[y+'-07-14']:'Fête nationale',[y+'-08-15']:'Assomption',[y+'-11-01']:'Toussaint',[y+'-11-11']:'Armistice',[y+'-12-25']:'Noël',[y+'-12-26']:'Saint-Étienne'}}
+function feries(y){const o=feriesAuto(y);D.fe.filter(x=>+x.jour.slice(0,4)===y).forEach(x=>{if(x.ferie)o[x.jour]=x.nom||'Férié';else delete o[x.jour]});return o}
+const ferie=s=>feries(+s.slice(0,4))[s];
+// ---- Calculs ----
+let D={f:[],j:[],e:[],fe:[],r:{motifs_sup:[],motifs_abs:[],mail:''}},S={m:moisDe(auj()),page:'mois',type:'depart',ed:null,sel:null,y:+auj().slice(0,4)};
+const F=id=>D.f.find(x=>x.id===id);
+// Journée type en vigueur ce jour-là, ou null si la personne ne travaille pas
+const journee=(fid,s)=>ferie(s)?null:base(fid,s);
+// Un férié compte 7h pour ceux qui travaillent ce jour-là, 0h si c'est leur jour de repos officiel
+const FERIE=420,ferieH=(fid,s)=>ferie(s)&&base(fid,s)&&F(fid).repos!==js(s)?FERIE:0;
+function base(fid,s){const f=F(fid);if(!f||(f.fin&&s>f.fin))return null;
+ const t=D.j.filter(x=>x.formateur_id===fid&&x.debut<=s).sort((a,b)=>a.debut<b.debut?1:-1)[0];
+ if(!t||!t.jours.includes(js(s)))return null;
+ const q=[];if(t.m1&&t.m2)q.push(['matin',mn(t.m1),mn(t.m2)]);if(t.a1&&t.a2)q.push(['aprem',mn(t.a1),mn(t.a2)]);
+ return q.length?q:null}
+const duree=q=>q.reduce((a,x)=>a+x[2]-x[1],0);
+function valeur(e){const q=journee(e.formateur_id,e.jour);if(!q)return 0;
+ if(e.type==='absence')return duree(e.partie==='jour'?q:q.filter(x=>x[0]===e.partie));
+ const h=mn(e.heure);
+ if(e.type==='sup')return Math.max(0,h-q[q.length-1][2]);
+ return q.reduce((a,x)=>a+Math.max(0,x[2]-Math.max(x[1],h)),0)}
+function bilan(m){const fin=finM(m);return D.f.map(f=>{let prevu=0;for(let s=debM(m);s<=fin;s=plus(s,1)){const q=journee(f.id,s);prevu+=q?duree(q):ferieH(f.id,s)}
+ const E=D.e.filter(e=>e.formateur_id===f.id),t=k=>E.filter(e=>e.type===k).reduce((a,e)=>a+valeur(e),0),r={f,prevu,depart:t('depart'),absence:t('absence'),sup:t('sup'),n:E.length};
+ r.total=prevu-r.depart-r.absence+r.sup;return r}).filter(r=>r.prevu||r.n)}
+// Absences qui se suivent (sans jour travaillé entre les deux) : une seule ligne
+function lignes(){const E=[...D.e].sort((a,b)=>a.jour<b.jour?-1:a.jour>b.jour?1:(F(a.formateur_id).ordre-F(b.formateur_id).ordre)||(a.type<b.type?-1:1)),L=[];
+ E.forEach(e=>{const g=e.type==='absence'&&e.partie==='jour'&&L.find(x=>x.e.type==='absence'&&x.e.partie==='jour'&&x.e.formateur_id===e.formateur_id&&x.e.motif===e.motif&&suit(e.formateur_id,x.fin,e.jour));
+  if(g){g.fin=e.jour;g.ids.push(e.id);g.v+=valeur(e)}else L.push({e,fin:e.jour,ids:[e.id],v:valeur(e)})});return L}
+function suit(fid,a,b){for(let s=plus(a,1);s<b;s=plus(s,1))if(journee(fid,s))return false;return true}
+const quand=l=>l.ids.length>1?frj(l.e.jour)+' au '+frj(l.fin):frj(l.e.jour);
+const quoi=e=>(e.type==='depart'?'parti à '+hm(mn(e.heure)):e.type==='sup'?"jusqu'à "+hm(mn(e.heure)):{jour:'journée',matin:'matin',aprem:'après-midi'}[e.partie]);
+const signe=l=>!l.v?'0h':(l.e.type==='sup'?'+ ':'- ')+hm(l.v);
+// Contrôle d'un écart ; renvoie un message d'erreur ou ''
+function controle(e,autres){const f=F(e.formateur_id),n=f.nom,q=journee(f.id,e.jour);
+ if(ferie(e.jour))return `Le ${frd(e.jour)} est férié (${ferie(e.jour)}).`;
+ if(!q)return `${n} ne travaille pas le ${frj(e.jour)} (${frd(e.jour)}).`;
+ const h=mn(e.heure),dep=q[0][1],fin=q[q.length-1][2],A=autres.filter(x=>x.formateur_id===f.id&&x.jour===e.jour),abs=A.find(x=>x.type==='absence');
+ if(A.some(x=>x.type===e.type))return `Déjà noté pour ${n} le ${frd(e.jour)} : touchez la ligne pour la modifier.`;
+ if(e.type==='absence'){
+  if(e.partie!=='jour'&&!q.some(x=>x[0]===e.partie))return `${n} ne travaille pas à ce moment-là.`;
+  if(A.some(x=>x.type==='sup')&&e.partie!=='matin')return `${n} a déjà des heures sup le ${frd(e.jour)}.`;
+  const d=A.find(x=>x.type==='depart');if(d&&(e.partie!=='matin'||mn(d.heure)<=q[0][2]))return `${n} a déjà un départ plus tôt le ${frd(e.jour)}.`;
+  return ''}
+ if(h===null)return "Indiquez l'heure.";
+ if(abs&&abs.partie!=='matin')return `${n} est déjà absent(e) le ${frd(e.jour)}.`;
+ if(A.length&&!abs)return `${n} a déjà un départ ou des heures sup le ${frd(e.jour)}.`;
+ if(e.type==='depart'){const d=abs?(q.find(x=>x[0]==='aprem')||[0,fin])[1]:dep;if(h<=d||h>=fin)return `L'heure de départ doit être entre ${hm(d)} et ${hm(fin)}.`;}
+ if(e.type==='sup'&&h<=fin)return `Les heures sup commencent après ${hm(fin)}.`;
+ return ''}
+// ---- Données ----
+let tm;function dire(t){$('msg').textContent=t;clearTimeout(tm);tm=setTimeout(()=>$('msg').textContent='',4500)}
+const fr=e=>/fetch|network/i.test(e.message)?'Pas de connexion internet : rien n\'a été enregistré.':e.code==='23503'?'Impossible : des écarts sont notés pour cette personne. Indiquez plutôt son dernier jour.':e.code==='23505'?'Cette ligne existe déjà. Rechargez la page.':/does not exist|find the table/i.test(e.message)?"Les tables ne sont pas encore installées dans Supabase (script 1).":/'repos'/.test(e.message)?"La mise à jour v1.01 n'est pas encore installée dans Supabase (script 3).":'Erreur : '+e.message;
+async function ok(q){const r=await q;if(r.error)throw r.error;return r.data}
+let jeton=0;
+async function charger(){const k=++jeton,m=S.m;try{
+ const [f,j,e,fe,r]=await Promise.all([ok(sb.from('heures_formateurs').select('*').order('ordre')),ok(sb.from('heures_journees').select('*').order('debut')),ok(sb.from('heures_ecarts').select('*').gte('jour',debM(m)).lte('jour',finM(m))),ok(sb.from('heures_feries').select('*').order('jour')),ok(sb.from('heures_reglages').select('*').single())]);
+ if(k!==jeton)return;D={f,j,e,fe,r};rendre();if(f.length&&!('repos' in f[0]))dire("Il reste à lancer le script 3 dans Supabase")}catch(e){if(k===jeton){if(app.querySelector('table'))dire(fr(e));else app.innerHTML=`<div class="card"><p>${esc(fr(e))}</p><button onclick="charger()">Réessayer</button></div>`}}}
+let occupe=false;
+async function ecrire(fn,txt){if(occupe)return false;occupe=true;try{await fn();await charger();dire(txt);return true}catch(e){alert(fr(e));return false}finally{occupe=false}}
+async function init(){try{const {data}=await sb.auth.getSession();if(!data.session)return login();
+ const r=await sb.rpc('is_admin');if(r.error)throw r.error;if(r.data!==true)return login("Ce compte n'est pas administrateur.");charger()}
+ catch(e){app.innerHTML=`<div class="card"><p>${esc(fr(e))}</p><button onclick="init()">Réessayer</button></div>`}}
+function login(t){app.innerHTML=`<form class="card" style="max-width:380px;margin:40px auto" onsubmit="connexion(event)"><h2>Heures formateurs</h2><p class="muted">Même compte que l'admin du Planning.</p><label>E-mail<input id="lm" type="email" autocomplete="username" required></label><br><label>Mot de passe<input id="lp" type="password" autocomplete="current-password" required></label><p class="err" role="alert">${esc(t||'')}</p><button class="p">Connexion</button> <span class="v">${VERSION}</span></form>`}
+async function connexion(ev){ev.preventDefault();const {error}=await sb.auth.signInWithPassword({email:$('lm').value.trim(),password:$('lp').value});if(error)login(/invalid/i.test(error.message)?'E-mail ou mot de passe incorrect.':fr(error));else init()}
+// ---- Page du mois ----
+function rendre(){S.page==='mois'?pageMois():S.page==='apercu'?pageApercu():pageParam()}
+const jm=s=>JC[js(s)]+' '+(+s.slice(8))+' '+MC[+s.slice(5,7)-1],periode=()=>'du '+jm(debM(S.m))+' au '+jm(finM(S.m));
+function feriesTxt(){const a=debM(S.m),z=finM(S.m),L=[];for(let s=a;s<=z;s=plus(s,1)){const n=ferie(s);if(!n||!js(s))continue;const R=D.f.filter(f=>f.repos===js(s)&&base(f.id,s)).map(f=>f.nom);L.push(jm(s)+' ('+n+')'+(R.length?' : 0h pour '+R.join(', ')+', repos officiel':''))}return L.join(', ')}
+const opt=(a,v)=>a.map(x=>`<option ${x===v?'selected':''}>${esc(x)}</option>`).join('');
+function pageMois(){const B=bilan(S.m),L=lignes(),c=(v,s)=>v?s+hm(v):'–';
+ app.innerHTML=`<div class="bar"><button onclick="mois(-1)" aria-label="Mois précédent">◀</button><span class="t">${maj(nomM(S.m))}<small>${periode()}</small></span><button onclick="mois(1)" aria-label="Mois suivant">▶</button><span class="sp"></span><button onclick="S.page='apercu';rendre();scrollTo(0,0)">Aperçu</button><button class="p" onclick="envoyer()">Envoyer</button><button onclick="S.page='param';S.sel=null;rendre()">Paramètres</button></div>
+ <div class="card"><table><thead><tr><th>Formateur</th><th>Prévu</th><th>Parti tôt</th><th>Absences</th><th>Heures sup</th><th>Total</th></tr></thead><tbody>${B.map(r=>`<tr><td>${esc(r.f.nom)}</td><td>${hm(r.prevu)}</td><td>${c(r.depart,'- ')}</td><td>${c(r.absence,'- ')}</td><td>${c(r.sup,'+ ')}</td><td><b>${hm(r.total)}</b></td></tr>`).join('')||'<tr><td colspan="6">Personne ce mois-ci</td></tr>'}</tbody></table>${feriesTxt()?`<p class="muted" style="border-top:1px solid #e2e4e8;padding-top:8px;margin-bottom:0">Férié : ${esc(feriesTxt())}</p>`:''}</div>
+ <form class="card" id="fo" onsubmit="ajouter(event)"></form>
+ <div class="card"><h2>Écarts du mois</h2>${L.map((l,i)=>`<div class="l"><span class="x">${esc(quand(l))} · <b>${esc(F(l.e.formateur_id).nom)}</b> · ${esc(quoi(l.e))}${l.e.motif?' · '+esc(l.e.motif):''}</span><b>${signe(l)}</b>${l.ids.length===1?`<button onclick="modifier(${i})" aria-label="Modifier">✎</button>`:''}<button onclick="supprimer(${i})" aria-label="Supprimer">✕</button></div>`).join('')||'<p class="muted">Rien à signaler : tout le monde a fait sa journée type.</p>'}</div><span class="v">${VERSION}</span>`;
+ formulaire()}
+function presents(){return D.f.filter(f=>!f.fin||f.fin>=debM(S.m))}
+function formulaire(garde){const e=S.ed,o=$('fo'),P=presents();if(!P.length){o.innerHTML='<p>Ajoutez un formateur dans Paramètres.</p>';return}
+ const v=garde||(e?{q:e.formateur_id,j:e.jour,j2:e.jour,h:e.heure&&e.heure.slice(0,5),p:e.partie,m:e.motif}:{});
+ const f=F(v.q)||P[0];if(S.type==='sup'&&!f.sup&&!(e&&e.type==='sup'))S.type='depart';
+ const jd=v.j||(moisDe(auj())===S.m?auj():debM(S.m)),t=S.type,M=t==='sup'?D.r.motifs_sup:t==='absence'?D.r.motifs_abs:null;
+ let m=v.m??(t==='sup'?f.motif:t==='absence'?M[0]:'');if(M&&!garde&&e&&m&&!M.includes(m))M.push(m);
+ const T=[['depart','Parti plus tôt'],['absence','Absence']];if(f.sup||t==='sup')T.push(['sup','Heures sup']);
+ o.innerHTML=`<h2>${e?'Modifier':'Noter un écart'}</h2><div class="seg">${T.map(([k,l])=>`<button type="button" aria-pressed="${k===t}" onclick="typ('${k}')">${l}</button>`).join('')}</div>
+ <div class="g"><label>Formateur<select id="q" onchange="typ(S.type)">${P.map(x=>`<option value="${x.id}" ${x===f?'selected':''}>${esc(x.nom)}</option>`).join('')}</select></label>
+ <label>${t==='absence'&&!e?'Du':'Jour'}<input type="date" id="j" value="${jd}" required ${t==='absence'?'onchange="if($(\'j2\')&&$(\'j2\').value<this.value)$(\'j2\').value=this.value"':''}></label>
+ ${t==='absence'?`${e?'':`<label>Au<input type="date" id="j2" value="${v.j2&&v.j2>=jd?v.j2:jd}" required></label>`}<label>Durée<select id="p">${[['jour','Journée'],['matin','Matin'],['aprem','Après-midi']].map(([k,l])=>`<option value="${k}" ${k===v.p?'selected':''}>${l}</option>`).join('')}</select></label>`:`<label>${t==='sup'?"Jusqu'à":'Parti à'}<input type="time" id="h" value="${v.h||''}" required></label>`}
+ ${M?`<label>Motif<select id="m"><option value="">Aucun</option>${opt(M,m)}</select></label>`:''}</div>
+ <p class="err" id="er" role="alert"></p><button class="p">${e?'Enregistrer':'Ajouter'}</button>${e?' <button type="button" onclick="S.ed=null;formulaire()">Annuler</button>':''}`;
+ o.oninput=()=>$('er').textContent=''}
+function typ(k){const g={q:$('q').value,j:$('j').value,j2:$('j2')?.value,h:k===S.type?$('h')?.value:'',p:$('p')?.value};S.type=k;formulaire(g)}
+async function ajouter(ev){ev.preventDefault();if(occupe)return;const t=S.type,ed=S.ed,b={formateur_id:$('q').value,type:t,heure:t==='absence'?null:$('h').value||null,partie:t==='absence'?$('p').value:null,motif:$('m')?.value||''};
+ const a=$('j').value,z=$('j2')?.value||a,er=x=>$('er').textContent=x;
+ if(!a||!z)return er('Indiquez le jour.');if(z<a)return er('La date de fin est avant la date de début.');if(z>plus(a,366))return er('Période trop longue (un an maximum).');
+ let ex;try{ex=(await ok(sb.from('heures_ecarts').select('*').eq('formateur_id',b.formateur_id).gte('jour',a).lte('jour',z))).filter(x=>!ed||x.id!==ed.id)}catch(e){return er(fr(e))}
+ const N=[];for(let s=a;s<=z;s=plus(s,1)){if(a!==z&&!journee(b.formateur_id,s))continue;const x={...b,jour:s},m=controle(x,ex);if(m)return er(m);N.push(x)}
+ if(!N.length)return er(F(b.formateur_id).nom+' ne travaille aucun jour sur cette période.');
+ S.ed=null;const av=S.m;S.m=moisDe(a);
+ if(!await ecrire(()=>ed?ok(sb.from('heures_ecarts').update(N[0]).eq('id',ed.id).select().single()):ok(sb.from('heures_ecarts').insert(N)),ed?'Modifié':N.length>1?N.length+' jours notés':'Noté')){S.ed=ed;S.m=av}}
+function modifier(i){const l=lignes()[i];S.ed=l.e;S.type=l.e.type;formulaire();$('fo').scrollIntoView({behavior:'smooth',block:'center'})}
+function supprimer(i){const l=lignes()[i];if(!confirm(`Supprimer : ${F(l.e.formateur_id).nom}, ${quand(l)}, ${quoi(l.e)} ?`))return;S.ed=null;ecrire(()=>ok(sb.from('heures_ecarts').delete().in('id',l.ids)),'Supprimé')}
+function mois(n){S.m=decM(S.m,n);S.ed=null;charger()}
+// ---- Paramètres ----
+function pageParam(){const f=S.sel&&S.sel!=='nouveau'?F(S.sel):null;
+ app.innerHTML=`<div class="bar"><button onclick="S.page='mois';S.sel=null;charger()">◀ Retour</button><b style="font-size:20px">Paramètres</b></div>
+ <div class="card"><h2>Formateurs et journées types</h2>${S.sel?fiche(f):D.f.map(x=>{const t=D.j.filter(j=>j.formateur_id===x.id&&j.debut<=auj()).pop()||D.j.find(j=>j.formateur_id===x.id);return `<div class="l"><span class="x"><b>${esc(x.nom)}</b>${x.fin?` · jusqu'au ${frd(x.fin)}`:''}${x.repos?` · repos officiel ${JL[x.repos].toLowerCase()}`:''}<br><span class="muted">${t?esc(resume(t)):'Pas de journée type'}</span></span><button onclick="S.sel='${x.id}';rendre()">Modifier</button></div>`}).join('')+`<p><button onclick="S.sel='nouveau';rendre()">+ Ajouter un formateur</button></p>`}</div>
+ ${S.sel?'':`<form class="card" onsubmit="regl(event)"><h2>Motifs et envoi</h2><div class="g"><label>Motifs des heures sup (séparés par des virgules)<input id="rs" value="${esc(D.r.motifs_sup.join(', '))}"></label><label>Motifs des absences<input id="ra" value="${esc(D.r.motifs_abs.join(', '))}"></label><label>E-mail du destinataire du PDF<input id="rm" type="email" value="${esc(D.r.mail)}"></label></div><button class="p">Enregistrer</button></form>
+ <div class="card"><h2>Jours fériés</h2><div class="bar"><button onclick="S.y--;rendre()" aria-label="Année précédente">◀</button><b>${S.y}</b><button onclick="S.y++;rendre()" aria-label="Année suivante">▶</button></div>${Object.entries(feries(S.y)).sort().map(([d,n])=>`<div class="l"><span class="x">${JC[js(d)]} ${+d.slice(8)} ${MOIS[+d.slice(5,7)-1]} · ${esc(n)}</span><button onclick="oterF('${d}')" aria-label="Retirer ce jour férié">✕</button></div>`).join('')}
+ <form class="g" style="margin-top:12px;align-items:end" onsubmit="ajF(event)"><label>Ajouter un jour<input type="date" id="fd" required></label><label>Nom<input id="fn" maxlength="40"></label><button>Ajouter</button></form>${D.fe.some(x=>+x.jour.slice(0,4)===S.y)?`<button onclick="reF()">Remettre les fériés d'Alsace</button>`:''}</div>
+ <button onclick="sortir()">Déconnexion</button> <span class="v">${VERSION}</span>`}`}
+const heu=t=>t?hm(mn(t)):'';
+const resume=t=>(t.jours.length===5?'Lundi au vendredi':[...t.jours].sort().map(j=>JL[j].toLowerCase()).join(', '))+' · '+[t.m1&&heu(t.m1)+'-'+heu(t.m2),t.a1&&heu(t.a1)+'-'+heu(t.a2)].filter(Boolean).join(', ');
+function fiche(f){const H=f?D.j.filter(j=>j.formateur_id===f.id):[],t=H[H.length-1]||{jours:[1,2,3,4,5],m1:'08:00',m2:'11:30',a1:'13:00',a2:'16:30'},w=k=>(t[k]||'').slice(0,5);
+ return `<form onsubmit="svF(event)"><div class="g"><label>Prénom<input id="n" value="${esc(f?f.nom:'')}" maxlength="60" required></label>${f?`<label>Dernier jour (s'il part)<input type="date" id="fi" value="${f.fin||''}"></label>`:''}<label>Motif habituel des heures sup<select id="mo"><option value="">Aucun</option>${opt([...new Set([...D.r.motifs_sup,...(f&&f.motif?[f.motif]:[])])],f?f.motif:'')}</select></label></div>
+ <div class="jrs"><label><input type="checkbox" id="su" ${f&&f.sup?'checked':''}>Peut faire des heures sup</label></div>
+ <div class="g"><label>Jour de repos officiel (un férié ce jour-là compte 0h)<select id="re"><option value="">Aucun</option>${[1,2,3,4,5].map(j=>`<option value="${j}" ${f&&f.repos===j?'selected':''}>${JL[j]}</option>`).join('')}</select></label></div>
+ <h2>Journée type</h2><div class="jrs">${[1,2,3,4,5].map(j=>`<label><input type="checkbox" class="jj" value="${j}" ${t.jours.includes(j)?'checked':''}>${JL[j]}</label>`).join('')}</div>
+ <div class="g"><label>Matin, début<input type="time" id="m1" value="${w('m1')}"></label><label>Matin, fin<input type="time" id="m2" value="${w('m2')}"></label><label>Après-midi, début<input type="time" id="a1" value="${w('a1')}"></label><label>Après-midi, fin<input type="time" id="a2" value="${w('a2')}"></label><label>${f?'Changement de journée à partir du':'Travaille à partir du'}<input type="date" id="de" value="${debM(moisDe(auj()))}" required></label></div>
+ ${f?'<p class="muted">Avant cette date, les heures déjà comptées ne bougent pas.</p>':''}<p class="err" id="ef" role="alert"></p><button class="p">Enregistrer</button> <button type="button" onclick="S.sel=null;rendre()">Annuler</button>${f?' <button type="button" class="r" onclick="supF()">Supprimer</button>':''}</form>
+ ${H.length>1?`<h2 style="margin-top:16px">Changements enregistrés</h2>${H.map(j=>`<div class="l"><span class="x">Depuis le ${frd(j.debut)}<br><span class="muted">${esc(resume(j))}</span></span><button onclick="supJ('${j.id}')" aria-label="Supprimer ce changement">✕</button></div>`).join('')}`:''}`}
+async function svF(ev){ev.preventDefault();if(occupe)return;const f=S.sel==='nouveau'?null:F(S.sel),er=x=>$('ef').textContent=x,g=i=>$(i).value||null,nom=$('n').value.trim(),J=[...document.querySelectorAll('.jj:checked')].map(x=>+x.value),j={debut:$('de').value,jours:J,m1:g('m1'),m2:g('m2'),a1:g('a1'),a2:g('a2')};
+ if(!nom)return er('Indiquez le prénom.');if(D.f.some(x=>x!==f&&x.nom.toLowerCase()===nom.toLowerCase()))return er('Ce prénom existe déjà.');
+ if(!J.length)return er('Cochez au moins un jour.');if(!j.m1!==!j.m2||!j.a1!==!j.a2)return er('Il manque une heure de début ou de fin.');if(!j.m1&&!j.a1)return er('Indiquez au moins une demi-journée.');
+ if((j.m1&&j.m1>=j.m2)||(j.a1&&j.a1>=j.a2)||(j.m1&&j.a1&&j.m2>j.a1))return er("Les heures ne sont pas dans l'ordre.");
+ const b={nom,sup:$('su').checked,motif:$('mo').value,repos:+$('re').value||null};if(f)b.fin=g('fi');
+ const H=f?D.j.filter(x=>x.formateur_id===f.id):[],d=H[H.length-1],k=x=>JSON.stringify([[...x.jours].sort(),...['m1','m2','a1','a2'].map(i=>(x[i]||'').slice(0,5))]),change=!d||k(d)!==k(j);
+ if(await ecrire(async()=>{let id=f&&f.id;if(f)await ok(sb.from('heures_formateurs').update(b).eq('id',id).select().single());
+  else id=(await ok(sb.from('heures_formateurs').insert({...b,ordre:Math.max(0,...D.f.map(x=>x.ordre))+1}).select().single())).id;
+  if(change)await ok(sb.from('heures_journees').upsert({...j,formateur_id:id},{onConflict:'formateur_id,debut'}))},'Enregistré')){S.sel=null;rendre()}}
+async function supF(){const f=F(S.sel);if(!confirm(`Supprimer ${f.nom} pour toujours ? (Possible seulement si aucun écart n'est noté. S'il est parti, indiquez plutôt son dernier jour.)`))return;if(await ecrire(()=>ok(sb.from('heures_formateurs').delete().eq('id',f.id)),'Supprimé')){S.sel=null;rendre()}}
+function supJ(id){if(confirm('Supprimer ce changement de journée type ? Les heures prévues seront recalculées.'))ecrire(()=>ok(sb.from('heures_journees').delete().eq('id',id)),'Supprimé')}
+function regl(ev){ev.preventDefault();const l=i=>[...new Set($(i).value.split(',').map(x=>x.trim().slice(0,60)).filter(Boolean))];ecrire(()=>ok(sb.from('heures_reglages').update({motifs_sup:l('rs'),motifs_abs:l('ra'),mail:$('rm').value.trim()}).eq('id',1).select().single()),'Enregistré')}
+function ajF(ev){ev.preventDefault();const d=$('fd').value;S.y=+d.slice(0,4);ecrire(()=>ok(sb.from('heures_feries').upsert({jour:d,nom:$('fn').value.trim()||'Férié',ferie:true})),'Ajouté')}
+function oterF(d){if(confirm(`Le ${frd(d)} ne sera plus férié : il comptera comme un jour normal. Continuer ?`))ecrire(()=>feriesAuto(+d.slice(0,4))[d]?ok(sb.from('heures_feries').upsert({jour:d,nom:'',ferie:false})):ok(sb.from('heures_feries').delete().eq('jour',d)),'Retiré')}
+function reF(){if(confirm(`Remettre la liste normale pour ${S.y} ?`))ecrire(()=>ok(sb.from('heures_feries').delete().gte('jour',S.y+'-01-01').lte('jour',S.y+'-12-31')),'Remis')}
+async function sortir(){if(!confirm('Se déconnecter ? Le Planning admin sera aussi déconnecté sur cet appareil.'))return;await sb.auth.signOut({scope:'local'});login()}
+// ---- PDF (noir et blanc, logo en filigrane : fichier logo.png du dépôt) ----
+let logo=null;(()=>{const i=new Image();i.onload=()=>{const k=Math.min(1,1200/i.width),c=document.createElement('canvas');c.width=i.width*k;c.height=i.height*k;c.getContext('2d').drawImage(i,0,0,c.width,c.height);logo={d:c.toDataURL('image/png'),r:i.height/i.width}};i.src='logo.png'})();
+// Contenu de la feuille : le même pour l'aperçu et pour le PDF
+function feuille(){const c=(v,x)=>v?x+hm(v):'-',lib={sup:'Heures sup',absence:'Absence'},ft=feriesTxt();
+ return {titre:'Récapitulatif des heures',mois:maj(nomM(S.m))+', '+periode(),T:['Formateur','Prévu','Parti tôt','Absences','Heures sup','Total'],
+ B:bilan(S.m).map(r=>[r.f.nom,hm(r.prevu),c(r.depart,'- '),c(r.absence,'- '),c(r.sup,'+ '),hm(r.total)]),
+ note:ft?'Jours fériés (7h pour ceux qui travaillent ce jour-là, comprises dans les heures prévues) : '+ft:'',
+ U:['Jour','Formateur','Détail','Écart'],
+ L:lignes().map(l=>[quand(l),F(l.e.formateur_id).nom,l.e.type==='depart'?maj(quoi(l.e)):(l.e.type==='absence'&&l.e.motif?l.e.motif:lib[l.e.type])+', '+quoi(l.e)+(l.e.type==='sup'&&l.e.motif?' ('+l.e.motif+')':''),signe(l)]),
+ pied:'Édité le '+frd(auj())}}
+function pageApercu(){const f=feuille(),t=(H,R,k)=>`<table class="${k}"><thead><tr>${H.map(x=>`<th>${esc(x)}</th>`).join('')}</tr></thead><tbody>${R.map(r=>`<tr>${r.map(x=>`<td>${esc(x)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+ app.innerHTML=`<div class="bar"><button onclick="S.page='mois';rendre()">◀ Retour</button><b style="font-size:20px">Aperçu</b></div>
+ <div class="a4"><div class="fil" aria-hidden="true">${logo?`<img src="${logo.d}" alt="">`:'<span>WANTZ</span>'}</div><h1>${f.titre}</h1><p>${esc(f.mois)}</p>${t(f.T,f.B,'n')}${f.note?`<p class="no">${esc(f.note)}</p>`:''}<h2>Détail des écarts</h2>${f.L.length?t(f.U,f.L,'e'):'<p>Aucun écart ce mois-ci.</p>'}<p class="no">${f.pied}</p></div>
+ <div class="bas"><button onclick="telecharger()">Télécharger</button><button class="p" onclick="envoyer()">Envoyer</button></div>`}
+function pdf(){const d=new jspdf.jsPDF({unit:'mm',format:'a4'}),X=15,W=180;let y;
+ const fond=()=>{d.saveGraphicsState();d.setGState(new d.GState({opacity:.09}));if(logo){const w=Math.min(140,190/logo.r),h=w*logo.r;d.addImage(logo.d,'PNG',105-w/2,148-h/2,w,h,'logo','FAST')}else{d.setFont('helvetica','bold');d.setFontSize(110);d.text('WANTZ',42,205,{angle:40})}d.restoreGraphicsState();y=20};
+ const rang=(C,V,o={})=>{const n=C.map((c,i)=>{d.setFont('helvetica',o.b||(c.b)?'bold':'normal');d.setFontSize(10.5);return d.splitTextToSize(String(V[i]),c.w-4)}),h=Math.max(...n.map(a=>a.length))*4.6+3.4;
+  if(y+h>280){d.addPage();fond();if(o.tete)rang(C,o.tete,{b:1,g:1})}
+  let x=X;C.forEach((c,i)=>{d.setFont('helvetica',o.b||c.b?'bold':'normal');d.setDrawColor(90);d.setLineWidth(.2);if(o.g){d.setFillColor(225);d.rect(x,y,c.w,h,'FD')}else d.rect(x,y,c.w,h);d.text(n[i],c.d?x+c.w-2:x+2,y+5.2,c.d?{align:'right'}:{});x+=c.w});y+=h};
+ const f=feuille();fond();d.setFont('helvetica','bold');d.setFontSize(17);d.text(f.titre,X,y);d.setFont('helvetica','normal');d.setFontSize(12);y+=7;d.text(f.mois,X,y);y+=7;
+ const C=[{w:45},{w:27,d:1},{w:27,d:1},{w:27,d:1},{w:27,d:1},{w:27,d:1,b:1}];
+ rang(C,f.T,{b:1,g:1});f.B.forEach(r=>rang(C,r,{tete:f.T}));
+ y+=5;d.setFont('helvetica','normal');d.setFontSize(9.5);if(f.note){const t=d.splitTextToSize(f.note,W);d.text(t,X,y);y+=t.length*4.4}
+ y+=6;if(y>262){d.addPage();fond()}d.setFont('helvetica','bold');d.setFontSize(12.5);d.text('Détail des écarts',X,y);y+=3;
+ const G=[{w:48},{w:38},{w:69},{w:25,d:1,b:1}];
+ if(f.L.length){rang(G,f.U,{b:1,g:1});f.L.forEach(l=>rang(G,l,{tete:f.U}))}
+ else{d.setFont('helvetica','normal');d.setFontSize(10.5);d.text('Aucun écart ce mois-ci.',X,y+4)}
+ const n=d.getNumberOfPages();for(let i=1;i<=n;i++){d.setPage(i);d.setFont('helvetica','normal');d.setFontSize(8.5);d.text(f.pied,X,290);if(n>1)d.text(i+' / '+n,195,290,{align:'right'})}
+ return d}
+const nomPdf=()=>'Heures_formateurs_'+S.m+'.pdf';
+function telecharger(){pdf().save(nomPdf());dire('PDF enregistré dans les téléchargements')}
+async function envoyer(){const b=pdf().output('blob'),t='Heures des formateurs - '+nomM(S.m),fi=new File([b],nomPdf(),{type:'application/pdf'});
+ if(matchMedia('(pointer:coarse)').matches&&navigator.canShare&&navigator.canShare({files:[fi]})){
+  if(D.r.mail&&navigator.clipboard)navigator.clipboard.writeText(D.r.mail).then(()=>dire('Adresse du destinataire copiée : il suffit de la coller')).catch(()=>{});
+  try{await navigator.share({files:[fi],title:t});return}catch(e){if(e.name==='AbortError')return}}
+ telecharger();await new Promise(r=>setTimeout(r,900));location.href='mailto:'+encodeURIComponent(D.r.mail)+'?subject='+encodeURIComponent(t)+'&body='+encodeURIComponent('Bonjour,\n\nVeuillez trouver ci-joint le récapitulatif des heures de '+nomM(S.m)+'.\n\nCordialement');
+ dire('PDF téléchargé : ajoutez-le en pièce jointe au mail')}
+// Retour sur la page : on relit les données (Morgane et Julien voient la même chose), sauf si une saisie est en cours
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&D.f.length&&S.page==='mois'&&!S.ed&&!occupe&&!($('h')&&$('h').value))charger()});
+init();
+</script></body></html>
